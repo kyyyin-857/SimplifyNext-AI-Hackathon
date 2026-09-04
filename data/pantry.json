@@ -1,0 +1,8 @@
+[
+  {"id": "p1", "name": "eggs", "quantity": 6, "unit": "pieces", "expiry": "2026-09-12"},
+  {"id": "p2", "name": "pasta", "quantity": 500, "unit": "grams", "expiry": "2027-01-01"},
+  {"id": "p3", "name": "canned tomatoes", "quantity": 2, "unit": "cans", "expiry": "2027-06-15"},
+  {"id": "p4", "name": "garlic", "quantity": 1, "unit": "bulb", "expiry": "2026-09-20"},
+  {"id": "p5", "name": "olive oil", "quantity": 1, "unit": "bottle", "expiry": "2027-03-01"},
+  {"id": "p6", "name": "onions", "quantity": 3, "unit": "pieces", "expiry": "2026-09-18"}
+]

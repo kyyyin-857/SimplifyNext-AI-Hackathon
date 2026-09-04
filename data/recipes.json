@@ -1,0 +1,20 @@
+[
+  {
+    "id": "r1",
+    "name": "Classic Tomato Pasta",
+    "cuisine": "Italian",
+    "diet": ["vegetarian"],
+    "cook_time_mins": 20,
+    "required_ingredients": ["pasta", "canned tomatoes", "garlic", "olive oil"],
+    "instructions": "Boil pasta. Sauté garlic in olive oil, add canned tomatoes and simmer. Toss pasta into the sauce."
+  },
+  {
+    "id": "r2",
+    "name": "Garlic Fried Eggs",
+    "cuisine": "Simple",
+    "diet": ["vegetarian"],
+    "cook_time_mins": 10,
+    "required_ingredients": ["eggs", "garlic", "olive oil"],
+    "instructions": "Sauté minced garlic in olive oil over medium heat. Fry eggs until edges crisp."
+  }
+]

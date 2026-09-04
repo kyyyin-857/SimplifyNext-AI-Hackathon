@@ -1,16 +1,15 @@
-name: Deploy to AWS
+﻿name: Deploy to AWS
 
 on:
   push:
     branches:
       - main
-  workflow_dispatch: # Allows manual trigger from the Actions tab
+  workflow_dispatch:
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
 
-    # Required: id-token: write gives permissions to request the OIDC token
     permissions:
       id-token: write
       contents: read
@@ -18,7 +17,7 @@ jobs:
     steps:
       - name: Checkout repository code
         uses: actions/checkout@v4
-        
+
       - name: Configure AWS Credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
