@@ -18,34 +18,6 @@ jobs:
     steps:
       - name: Checkout repository code
         uses: actions/checkout@v4
-
-      - name: Debug GitHub OIDC Token
-        run: |
-          python3 -c "
-          import urllib.request, json, base64, os
-
-          req_url = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_URL')
-          token = os.environ.get('ACTIONS_ID_TOKEN_REQUEST_TOKEN')
-
-          if not req_url or not token:
-              print('ERROR: Missing OIDC request environment variables! Ensure permissions: id-token: write is set.')
-              exit(1)
-
-          req = urllib.request.Request(f'{req_url}&audience=sts.amazonaws.com', headers={'Authorization': f'bearer {token}'})
-          with urllib.request.urlopen(req) as resp:
-              raw_jwt = json.loads(resp.read().decode())['value']
-
-          payload_segment = raw_jwt.split('.')[1]
-          # Add missing Base64URL padding
-          payload_segment += '=' * (-len(payload_segment) % 4)
-          claims = json.loads(base64.urlsafe_b64decode(payload_segment))
-
-          print('=== EXACT OIDC CLAIMS FROM GITHUB ===')
-          print('aud:', claims.get('aud'))
-          print('sub:', claims.get('sub'))
-          print('repository:', claims.get('repository'))
-          print('ref:', claims.get('ref'))
-          "
         
       - name: Configure AWS Credentials via OIDC
         uses: aws-actions/configure-aws-credentials@v4
