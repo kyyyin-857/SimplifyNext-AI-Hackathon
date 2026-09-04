@@ -5,16 +5,178 @@
     "cuisine": "Italian",
     "diet": ["vegetarian"],
     "cook_time_mins": 20,
-    "required_ingredients": ["pasta", "canned tomatoes", "garlic", "olive oil"],
-    "instructions": "Boil pasta. Saut� garlic in olive oil, add canned tomatoes and simmer. Toss pasta into the sauce."
+    "required_ingredients": ["pasta", "canned tomatoes", "garlic", "olive oil", "salt"],
+    "instructions": "Boil pasta in salted water. Sauté minced garlic in olive oil, add canned tomatoes, and simmer for 15 minutes. Toss pasta with sauce and top with dried oregano."
   },
   {
     "id": "r2",
-    "name": "Garlic Fried Eggs",
-    "cuisine": "Simple",
+    "name": "Garlic Butter Fried Eggs on Toast",
+    "cuisine": "Breakfast",
     "diet": ["vegetarian"],
     "cook_time_mins": 10,
-    "required_ingredients": ["eggs", "garlic", "olive oil"],
-    "instructions": "Saut� minced garlic in olive oil over medium heat. Fry eggs until edges crisp."
+    "required_ingredients": ["eggs", "bread", "garlic", "butter", "salt"],
+    "instructions": "Toast bread slices in a pan with butter. Sauté minced garlic briefly in remaining butter, fry eggs sunny-side up, and serve over toast."
+  },
+  {
+    "id": "r3",
+    "name": "Classic Egg Fried Rice",
+    "cuisine": "Chinese",
+    "diet": ["vegetarian"],
+    "cook_time_mins": 15,
+    "required_ingredients": ["white rice", "eggs", "garlic", "soy sauce", "sesame oil", "frozen peas"],
+    "instructions": "Scramble eggs in oil and set aside. Sauté garlic, add cooked white rice and frozen peas. Drizzle soy sauce and sesame oil, fold eggs back in, and toss over high heat."
+  },
+  {
+    "id": "r4",
+    "name": "Shakshuka",
+    "cuisine": "Middle Eastern",
+    "diet": ["vegetarian"],
+    "cook_time_mins": 25,
+    "required_ingredients": ["eggs", "canned tomatoes", "onions", "bell peppers", "garlic", "cumin powder", "paprika", "olive oil"],
+    "instructions": "Sauté diced onions, bell peppers, and garlic in olive oil. Stir in cumin, paprika, and canned tomatoes; simmer into a thick sauce. Make wells, crack eggs inside, cover, and simmer until whites set."
+  },
+  {
+    "id": "r5",
+    "name": "Creamy Mushroom & Bacon Pasta",
+    "cuisine": "Italian",
+    "diet": ["meat"],
+    "cook_time_mins": 25,
+    "required_ingredients": ["pasta", "bacon", "mushrooms", "garlic", "heavy cream", "parmesan cheese"],
+    "instructions": "Cook pasta al dente. Fry chopped bacon until crisp, remove excess fat, and sauté mushrooms and garlic. Pour in cream and simmer until thickened. Toss with pasta and parmesan."
+  },
+  {
+    "id": "r6",
+    "name": "Fluffy Buttermilk-Style Pancakes",
+    "cuisine": "American",
+    "diet": ["vegetarian"],
+    "cook_time_mins": 20,
+    "required_ingredients": ["flour", "milk", "eggs", "butter", "white sugar", "baking powder", "salt"],
+    "instructions": "Whisk flour, sugar, baking powder, and salt. Whisk milk, egg, and melted butter separately, then combine into a thick batter. Cook spoonfuls on a buttered griddle until bubbly, flip, and serve."
+  },
+  {
+    "id": "r7",
+    "name": "Tuna Melt Quesadilla",
+    "cuisine": "Fusion",
+    "diet": ["pescatarian"],
+    "cook_time_mins": 15,
+    "required_ingredients": ["canned tuna", "tortillas", "cheddar cheese", "mayonnaise", "dijon mustard", "onions"],
+    "instructions": "Drain tuna and mix with mayonnaise, dijon mustard, and finely diced onions. Spread onto half a tortilla, top with cheddar cheese, fold, and toast in a pan until golden and melted."
+  },
+  {
+    "id": "r8",
+    "name": "Chickpea & Spinach Coconut Curry",
+    "cuisine": "Indian",
+    "diet": ["vegan", "vegetarian"],
+    "cook_time_mins": 25,
+    "required_ingredients": ["canned chickpeas", "spinach", "coconut milk", "onions", "garlic", "ginger", "curry powder", "white rice"],
+    "instructions": "Sauté onions, garlic, and ginger until fragrant. Stir in curry powder, rinsed chickpeas, and coconut milk. Simmer for 15 minutes, wilt in fresh spinach, and serve with steamed white rice."
+  },
+  {
+    "id": "r9",
+    "name": "Garlic Herb Roasted Chicken & Potatoes",
+    "cuisine": "Comfort Food",
+    "diet": ["meat"],
+    "cook_time_mins": 40,
+    "required_ingredients": ["chicken breast", "potatoes", "carrots", "garlic", "olive oil", "paprika", "dried oregano"],
+    "instructions": "Dice chicken breast, potatoes, and carrots. Toss in olive oil, minced garlic, paprika, oregano, salt, and pepper. Roast at 200°C (400°F) for 35 minutes until potatoes are tender and crisp."
+  },
+  {
+    "id": "r10",
+    "name": "Creamy Peanut Butter Banana Oatmeal",
+    "cuisine": "Breakfast",
+    "diet": ["vegetarian"],
+    "cook_time_mins": 10,
+    "required_ingredients": ["rolled oats", "milk", "peanut butter", "bananas", "honey"],
+    "instructions": "Simmer rolled oats in milk for 5–7 minutes until creamy. Stir in peanut butter and honey. Pour into a bowl and top with sliced fresh banana."
+  },
+  {
+    "id": "r11",
+    "name": "Spaghetti Aglio e Olio",
+    "cuisine": "Italian",
+    "diet": ["vegetarian"],
+    "cook_time_mins": 15,
+    "required_ingredients": ["pasta", "garlic", "olive oil", "chili flakes", "parmesan cheese", "salt"],
+    "instructions": "Boil pasta in salted water until al dente. In a skillet, gently toast sliced garlic and chili flakes in plenty of olive oil. Add reserved pasta water, toss vigorously with pasta, and finish with parmesan."
+  },
+  {
+    "id": "r12",
+    "name": "Spanish Potato & Onion Omelette (Tortilla de Patatas)",
+    "cuisine": "Spanish",
+    "diet": ["vegetarian"],
+    "cook_time_mins": 30,
+    "required_ingredients": ["eggs", "potatoes", "onions", "olive oil", "salt"],
+    "instructions": "Thinly slice potatoes and onions. Gently fry in olive oil over low heat until completely soft. Whisk eggs with salt, combine with warm potatoes, and cook in a skillet until set, flipping halfway."
+  },
+  {
+    "id": "r13",
+    "name": "Hearty Beef & Black Bean Chili",
+    "cuisine": "Tex-Mex",
+    "diet": ["meat"],
+    "cook_time_mins": 35,
+    "required_ingredients": ["ground beef", "canned black beans", "canned tomatoes", "onions", "garlic", "cumin powder", "chili flakes"],
+    "instructions": "Brown ground beef with diced onions and garlic. Drain excess grease, stir in cumin powder, chili flakes, canned tomatoes, and black beans. Simmer for 25 minutes until rich and thick."
+  },
+  {
+    "id": "r14",
+    "name": "Crispy Black Bean Breakfast Tacos",
+    "cuisine": "Mexican",
+    "diet": ["vegetarian"],
+    "cook_time_mins": 15,
+    "required_ingredients": ["tortillas", "eggs", "canned black beans", "cheddar cheese", "sriracha", "butter"],
+    "instructions": "Scramble eggs in butter. Warm rinsed black beans in a skillet with cumin and salt. Layer eggs, black beans, and cheddar into tortillas, crisp on a hot skillet, and drizzle with sriracha."
+  },
+  {
+    "id": "r15",
+    "name": "French Toast with Caramelized Apples",
+    "cuisine": "Breakfast",
+    "diet": ["vegetarian"],
+    "cook_time_mins": 20,
+    "required_ingredients": ["bread", "eggs", "milk", "butter", "apples", "white sugar", "honey"],
+    "instructions": "Whisk eggs and milk. Dip bread slices and fry in butter until golden on both sides. Sauté sliced apples in butter and sugar until tender and caramelized; spoon over toast and drizzle honey."
+  },
+  {
+    "id": "r16",
+    "name": "Chicken & Vegetable Stir-Fry",
+    "cuisine": "Asian",
+    "diet": ["meat"],
+    "cook_time_mins": 20,
+    "required_ingredients": ["chicken breast", "bell peppers", "carrots", "garlic", "ginger", "soy sauce", "sesame oil", "white rice"],
+    "instructions": "Slice chicken thinly and sear in oil. Remove chicken, then stir-fry sliced carrots, bell peppers, garlic, and ginger. Return chicken, toss with soy sauce and sesame oil, and serve over rice."
+  },
+  {
+    "id": "r17",
+    "name": "Lemon Garlic Roasted Chicken",
+    "cuisine": "Mediterranean",
+    "diet": ["meat"],
+    "cook_time_mins": 30,
+    "required_ingredients": ["chicken breast", "lemons", "garlic", "olive oil", "dried oregano", "spinach"],
+    "instructions": "Pound chicken breasts evenly. Sear in olive oil with smashed garlic cloves. Add fresh lemon juice, oregano, and chicken broth; simmer until cooked through. Wilt fresh spinach directly into pan sauce."
+  },
+  {
+    "id": "r18",
+    "name": "Gourmet Grilled Cheese with Sautéed Mushrooms",
+    "cuisine": "American",
+    "diet": ["vegetarian"],
+    "cook_time_mins": 15,
+    "required_ingredients": ["bread", "cheddar cheese", "mushrooms", "butter", "garlic", "dijon mustard"],
+    "instructions": "Sauté sliced mushrooms with garlic and butter until browned. Spread dijon mustard on bread slices, layer cheddar cheese and mushrooms, and grill sandwich in butter until crust is golden and cheese melts."
+  },
+  {
+    "id": "r19",
+    "name": "Comforting Chicken & Rice Soup",
+    "cuisine": "Comfort Food",
+    "diet": ["meat"],
+    "cook_time_mins": 30,
+    "required_ingredients": ["chicken breast", "white rice", "carrots", "onions", "garlic", "chicken broth", "spinach"],
+    "instructions": "Sauté diced onions, carrots, and garlic in a pot. Pour in chicken broth, uncooked white rice, and chicken breast. Simmer until rice is soft and chicken is cooked, shred meat, and stir in spinach before serving."
+  },
+  {
+    "id": "r20",
+    "name": "Crispy Spiced Chickpea & Veggie Bowl",
+    "cuisine": "Mediterranean",
+    "diet": ["vegan", "vegetarian"],
+    "cook_time_mins": 25,
+    "required_ingredients": ["canned chickpeas", "white rice", "cucumbers", "spinach", "olive oil", "paprika", "cumin powder", "lemons"],
+    "instructions": "Pat chickpeas dry and toss with olive oil, paprika, cumin, and salt; roast or pan-fry until crunchy. Assemble bowls with cooked rice, spinach, sliced cucumbers, and chickpeas. Drizzle with lemon juice and olive oil."
   }
 ]
