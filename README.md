@@ -1,0 +1,2 @@
+# SimplifyNext AI Hackathon
+
