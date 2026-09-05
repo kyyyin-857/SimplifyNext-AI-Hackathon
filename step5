@@ -1,0 +1,136 @@
+import json
+import boto3
+from datetime import datetime
+from strands import Agent, tool
+from strands.models import BedrockModel
+
+# 1. AWS & Bedrock Model Initialization
+AWS_REGION = "us-east-1"
+
+bedrock_model = BedrockModel(
+    model_id="us.anthropic.claude-sonnet-4-5-20250929-v1:0",
+    region_name=AWS_REGION
+)
+
+dynamodb = boto3.resource("dynamodb", region_name=AWS_REGION)
+pantry_table = dynamodb.Table("Pantry")
+recipes_table = dynamodb.Table("Recipes")
+meal_plan_table = dynamodb.Table("MealPlan")
+
+# 2. Core DynamoDB-backed Tools
+@tool
+def get_pantry() -> str:
+    """Retrieve all ingredients currently available in the household pantry."""
+    response = pantry_table.scan()
+    items = response.get("Items", [])
+    if not items:
+        return "Pantry is currently empty."
+    return json.dumps(items)
+
+@tool
+def add_pantry_item(name: str, quantity: str = "1", unit: str = "item", expiry_date: str = "") -> str:
+    """Add or update an item in the household pantry.
+    Args:
+        name: Name of the food item (e.g., 'butter', 'chicken breast').
+        quantity: Amount of the item (e.g., '2', '500').
+        unit: Unit of measurement (e.g., 'grams', 'cloves', 'cans', 'item').
+        expiry_date: Expiration date in YYYY-MM-DD format (optional).
+    """
+    item_id = name.lower().strip()
+    pantry_table.put_item(
+        Item={
+            "item_id": item_id,
+            "name": name,
+            "quantity": str(quantity),
+            "unit": unit,
+            "expiry_date": expiry_date or "2026-12-31",
+            "updated_at": datetime.now().isoformat()
+        }
+    )
+    return f"Successfully saved '{name}' ({quantity} {unit}) to DynamoDB pantry."
+
+@tool
+def get_recipes() -> str:
+    """Retrieve candidate recipes with required ingredients and cooking instructions."""
+    response = recipes_table.scan()
+    recipes = response.get("Items", [])
+    if not recipes:
+        return "No recipes available in database."
+    return json.dumps(recipes)
+
+@tool
+def add_recipe(name: str, required_ingredients: list[str], instructions: str, prep_time_minutes: int = 15) -> str:
+    """Save a new recipe into the recipe catalog."""
+    recipe_id = name.lower().strip()
+    clean_ingredients = [ing.lower().strip() for ing in required_ingredients]
+    recipes_table.put_item(
+        Item={
+            "recipe_id": recipe_id,
+            "name": name,
+            "required_ingredients": clean_ingredients,
+            "instructions": instructions,
+            "prep_time_minutes": int(prep_time_minutes)
+        }
+    )
+    return f"Successfully saved recipe '{name}' to DynamoDB."
+
+@tool
+def update_meal_plan(day: str, meal: str, recipe_name: str) -> str:
+    """Assign a recipe to a specific meal and day (e.g., day='Monday', meal='dinner', recipe_name='Classic Tomato Pasta')."""
+    date_key = f"{day.capitalize()}_{meal.lower()}"
+    meal_plan_table.put_item(
+        Item={
+            "date_key": date_key,
+            "day": day.capitalize(),
+            "meal": meal.lower(),
+            "recipe_name": recipe_name,
+            "status": "planned",
+            "updated_at": datetime.now().isoformat()
+        }
+    )
+    return f"Updated DynamoDB meal plan: {recipe_name} scheduled for {day} {meal}."
+
+@tool
+def generate_grocery_list() -> str:
+    """Compare planned meals in DynamoDB against pantry items and return missing ingredients to purchase."""
+    pantry_resp = pantry_table.scan()
+    recipes_resp = recipes_table.scan()
+    meals_resp = meal_plan_table.scan()
+
+    pantry_items = {item["name"].lower() for item in pantry_resp.get("Items", [])}
+    all_recipes = {r["name"].lower(): r for r in recipes_resp.get("Items", [])}
+    planned_meals = meals_resp.get("Items", [])
+
+    needed = set()
+    for meal in planned_meals:
+        recipe_name = meal.get("recipe_name", "").lower()
+        recipe = all_recipes.get(recipe_name)
+        if recipe:
+            needed.update(recipe.get("required_ingredients", []))
+
+    missing = needed - pantry_items
+    if not missing:
+        return "Pantry covers all planned meals. No grocery purchases needed."
+    return f"Items to buy: {', '.join(sorted(missing))}"
+
+# 3. Instantiate Agent
+system_prompt = (
+    "You are a household food loop AI assistant called PantryPal AI. "
+    "You can inspect the pantry, add pantry items, look up recipes, add new recipes, "
+    "schedule meals, and generate grocery shopping lists. "
+    "When a user mentions buying or receiving groceries, store them using add_pantry_item. "
+    "When a user shares a new meal idea or dish, store it using add_recipe."
+)
+
+agent = Agent(
+    model=bedrock_model,
+    tools=[
+        get_pantry,
+        add_pantry_item,
+        get_recipes,
+        add_recipe,
+        update_meal_plan,
+        generate_grocery_list
+    ],
+    system_prompt=system_prompt
+)
