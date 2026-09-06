@@ -150,6 +150,15 @@ with col3:
             orders_df = pd.DataFrame(recent_orders)
             cols = [c for c in ["order_id", "store", "total", "status"] if c in orders_df.columns]
             st.dataframe(orders_df[cols] if cols else orders_df, use_container_width=True)
+
+             # --- Clear Orders Button ---
+            if st.button("🗑️ Clear Order History"):
+                with orders_table.batch_writer() as batch:
+                    for order in recent_orders:
+                        batch.delete_item(Key={"order_id": order["order_id"]})
+                st.success("Order history cleared!")
+                st.rerun()
+            
         else:
             st.caption("No confirmed orders logged yet.")
     except Exception:
