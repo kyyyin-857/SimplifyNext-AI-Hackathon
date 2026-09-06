@@ -33,7 +33,7 @@ def get_pantry() -> str:
         return f"Error reading pantry: {e}"
 
 @tool
-def add_pantry_item(name: str, quantity: str = "1", unit: str = "item", expiry: str = "2026-12-31") -> str:
+def update_pantry(name: str, quantity: str = "1", unit: str = "item", expiry: str = "2026-12-31") -> str:
     """Add a new item or ingredient to the household pantry.
     Args:
         name: Name of the food item (e.g., 'butter', 'chicken breast').
@@ -129,11 +129,11 @@ system_prompt = (
     "adapt meal plans when schedules change, and suggest realistic recipes based on DynamoDB state."
 )
 
-agent = Agent(
+pantry_agent = Agent(
     model=bedrock_model,
     tools=[
         get_pantry,
-        add_pantry_item,
+        update_pantry,
         get_recipes,
         update_meal_plan,
         get_meal_plan,
@@ -158,7 +158,7 @@ if __name__ == "__main__":
                 print("Goodbye!")
                 break
 
-            response = agent(user_input)
+            response = pantry_agent(user_input)
             print(f"\nAgent:\n{response}\n")
 
         except KeyboardInterrupt:
