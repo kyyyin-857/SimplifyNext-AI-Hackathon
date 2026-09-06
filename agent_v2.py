@@ -165,6 +165,15 @@ def update_user_preferences(preference_key: str, preference_value: str) -> str:
     except Exception as e:
         return f"Error updating preferences: {e}"
 
+@tool
+def clear_user_preferences() -> str:
+    """Clear or reset all stored long-term household preferences, dietary restrictions, and allergies back to default."""
+    try:
+        pref_table.delete_item(Key={"user_id": "default_user"})
+        return "Household preferences and dietary memory have been successfully reset."
+    except Exception as e:
+        return f"Error clearing preferences: {e}"
+
 # Connecting to Grocery Stores
 # Initialize mock client
 grocery_client = MockGroceryStoreClient(store_name="FairPrice Online (Mock)")
@@ -324,6 +333,7 @@ pantry_agent = Agent(
         get_meal_plan,
         get_user_preferences,
         update_user_preferences,
+        clear_user_preferences,
         generate_grocery_list,
         order_groceries_from_store,
         add_item_to_grocery_cart,

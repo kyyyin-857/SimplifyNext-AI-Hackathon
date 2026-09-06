@@ -43,6 +43,29 @@ with col1:
         st.warning("AWS Credentials not detected. Running UI in offline mode.")
         st.error(f"AWS Error: {e}")
 
+    # User Preferences
+    st.divider()
+    st.subheader("🧠 Stored Memory & Preferences")
+    try:
+        pref_table = dynamodb.Table("UserPreferences")
+        pref_item = pref_table.get_item(Key={"user_id": "default_user"}).get("Item", {})
+        
+        # Filter out the internal partition key
+        display_prefs = {k: v for k, v in pref_item.items() if k != "user_id"}
+        
+        if display_prefs:
+            for k, v in display_prefs.items():
+                st.write(f"- **{k.replace('_', ' ').title()}:** {v}")
+            
+            if st.button("🗑️ Clear Preferences"):
+                pref_table.delete_item(Key={"user_id": "default_user"})
+                st.success("Preferences wiped!")
+                st.rerun()
+        else:
+            st.caption("No specific preferences recorded yet. Tell the assistant in chat (e.g., 'We don't eat beef').")
+    except Exception as e:
+        st.caption(f"Preferences table unavailable: {e}")
+
 # --- Column 2: AI Assistant Chat & Monitoring ---
 with col2:
     st.header("💬 PantryPal Assistant")
