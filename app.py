@@ -22,7 +22,7 @@ dynamodb = boto3.resource("dynamodb", region_name="us-east-1")
 pantry_table = dynamodb.Table("Pantry")
 
 # 3. UI Layout
-col1, col2 = st.columns([1, 1])
+col1, col2, col3 = st.columns([1, 1, 1])
 
 # --- Column 1: Inventory Management ---
 with col1:
@@ -55,7 +55,7 @@ with col2:
         st.chat_message(msg["role"]).write(msg["content"])
 
     # Chat Input Handler
-    user_input = st.chat_input("Ask what to cook or log what you bought...")
+    user_input = st.chat_input("Ask what to cook, log what you bought or edit items in your grocery cart...")
     if user_input:
         # Render user prompt
         st.session_state.messages.append({"role": "user", "content": user_input})
