@@ -4,7 +4,9 @@ from botocore.exceptions import ClientError
 
 dynamodb = boto3.resource("dynamodb", region_name="us-east-1")
 
-def create_table(table_name: str, key_name: str):
+def create_table(table_name: str, key_name: str
+
+):
     try:
         table = dynamodb.create_table(
             TableName=table_name,
