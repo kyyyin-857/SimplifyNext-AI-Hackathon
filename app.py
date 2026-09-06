@@ -44,3 +44,19 @@ with col2:
             response_text = str(response)
             st.session_state.messages.append({"role": "assistant", "content": response_text})
             st.chat_message("assistant").write(response_text)
+
+import time
+from monitoring import log_agent_turn
+
+# Inside your message sending / chat input handler:
+if user_prompt:
+    start_time = time.time()
+    
+    # 1. Call your AWS Bedrock / Strands agent logic
+    agent_response = agent.run(user_prompt) 
+    
+    end_time = time.time()
+    latency = end_time - start_time
+    
+    # 2. Log observability metrics
+    log_agent_turn(prompt=user_prompt, response=agent_response, latency=latency)
