@@ -2,10 +2,9 @@
 
 import time
 import streamlit as st
+import pandas as pd
 import boto3
-
 from agent_v2 import pantry_agent
-from monitoring import log_agent_turn
 from monitoring import log_agent_turn
 
 # 1. Page Configuration
@@ -29,8 +28,9 @@ with col1:
     try:
         items = pantry_table.scan().get("Items", [])
         if items:
-            df = pd.DataFrame(items)[["name", "quantity", "unit", "expiry"]]
-            st.dataframe(df, use_container_width=True)
+            df = pd.DataFrame(items)
+            cols = [c for c in ["name", "quantity", "unit", "expiry"] if c in df.columns]
+            st.dataframe(df[cols] if cols else df, use_container_width=True)
         else:
             st.info("Pantry is empty.")
     except Exception as e:
