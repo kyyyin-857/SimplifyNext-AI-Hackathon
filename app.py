@@ -1,9 +1,11 @@
 # NOTE: this doesn't run in VS Code, after you get into the virtual environment of this project folder, type this command: streamlit run app.py
 
+import time
 import streamlit as st
 import pandas as pd
 import boto3
 from agent_v2 import pantry_agent
+from monitoring import log_agent_turn
 
 st.set_page_config(page_title="PantryPal", layout="wide")
 st.title("🍳 PantryPal — Household AI Agent")
@@ -20,8 +22,9 @@ with col1:
         
     items = pantry_table.scan().get("Items", [])
     if items:
-        df = pd.DataFrame(items)[["name", "quantity", "unit", "expiry"]]
-        st.dataframe(df, use_container_width=True)
+        df = pd.DataFrame(items)
+        cols = [c for c in ["name", "quantity", "unit", "expiry"] if c in df.columns]
+        st.dataframe(df[cols] if cols else df, use_container_width=True)
     else:
         st.info("Pantry is empty.")
 
@@ -40,23 +43,19 @@ with col2:
         st.chat_message("user").write(user_input)
         
         with st.spinner("Thinking..."):
+            start_time = time.time()
+            
+            # Execute agent call
             response = pantry_agent(user_input)
             response_text = str(response)
+            
+            latency = time.time() - start_time
+            
+            # Record observability metrics
+            try:
+                log_agent_turn(prompt=user_input, response=response_text, latency=latency)
+            except Exception as e:
+                print(f"[Monitoring Warning]: Failed to log metrics: {e}")
+
             st.session_state.messages.append({"role": "assistant", "content": response_text})
             st.chat_message("assistant").write(response_text)
-
-import time
-from monitoring import log_agent_turn
-
-# Inside your message sending / chat input handler:
-if user_prompt:
-    start_time = time.time()
-    
-    # 1. Call your AWS Bedrock / Strands agent logic
-    agent_response = agent.run(user_prompt) 
-    
-    end_time = time.time()
-    latency = end_time - start_time
-    
-    # 2. Log observability metrics
-    log_agent_turn(prompt=user_prompt, response=agent_response, latency=latency)
