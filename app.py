@@ -4,8 +4,14 @@ import time
 import streamlit as st
 import pandas as pd
 import boto3
-from agent_v2 import pantry_agent
+
+from agent_v2 import pantry_agent, active_cart
 from monitoring import log_agent_turn
+from grocery_api import (
+    MockGroceryStoreClient,
+    build_cart_within_budget,
+    log_order_to_dynamodb,
+)
 
 # 1. Page Configuration
 st.set_page_config(page_title="PantryPal", layout="wide")
@@ -77,3 +83,51 @@ with col2:
             # Render assistant response
             st.session_state.messages.append({"role": "assistant", "content": response_text})
             st.chat_message("assistant").write(response_text)
+
+            # Auto-refresh UI so Column 3 reflects any agent cart changes immediately
+            st.rerun()
+
+# --- Column 3: Active Cart & Store Fulfillment ---
+with col3:
+    st.header("🛒 Active Grocery Cart")
+    st.caption("FairPrice Online (Simulated Integration)")
+
+    # Show live items added by agent tool calls
+    if active_cart:
+        st.subheader("Items in Basket")
+        total = 0.0
+        for item in active_cart:
+            st.write(f"- **{item.product.name}** x{item.quantity} — `${item.line_total:.2f}` SGD")
+            total += item.line_total
+        st.divider()
+        st.write(f"### Total: `${total:.2f}` SGD")
+
+        if st.button("🚀 One-Click Checkout"):
+            client = MockGroceryStoreClient(store_name="FairPrice Online (Mock)")
+            order_result = client.checkout(active_cart)
+            try:
+                log_order_to_dynamodb(order_result)
+            except Exception as e:
+                st.caption(f"DynamoDB log bypassed: {e}")
+
+            st.success(f"✅ {order_result.message}")
+            st.info(f"Order ID: #{order_result.order_id}")
+            active_cart.clear()
+            st.rerun()
+    else:
+        st.info("Your shopping cart is currently empty. Ask the assistant in chat to restock missing ingredients or add items!")
+
+    # Display past orders from DynamoDB
+    st.divider()
+    st.subheader("📋 Order History")
+    try:
+        orders_table = dynamodb.Table("GroceryOrders")
+        recent_orders = orders_table.scan().get("Items", [])
+        if recent_orders:
+            orders_df = pd.DataFrame(recent_orders)
+            cols = [c for c in ["order_id", "store", "total", "status"] if c in orders_df.columns]
+            st.dataframe(orders_df[cols] if cols else orders_df, use_container_width=True)
+        else:
+            st.caption("No confirmed orders logged yet.")
+    except Exception:
+        st.caption("Orders table not yet provisioned in DynamoDB.")
