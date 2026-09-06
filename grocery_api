@@ -1,7 +1,7 @@
 """
 grocery_api.py
 ---------------
-Grocery store integration layer for PantryPal (Feature 11: "Add Grocery Store API").
+Grocery store integration layer for PantryPal.
 
 FairPrice and RedMart do not expose public developer APIs, so this module defines
 a GroceryStoreClient interface with a MockGroceryStoreClient implementation that

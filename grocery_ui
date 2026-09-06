@@ -1,5 +1,5 @@
 """
-Add this block into app.py to wire in Feature 11 (Grocery Store API + Add to Cart).
+Add this block into app.py to wire in Grocery Store API + Add to Cart).
 
 1. Add near your other imports at the top of app.py:
 
@@ -23,12 +23,11 @@ from grocery_api import (
 
 def render_grocery_section(low_stock_items):
     """
-    low_stock_items: list of {"name": str, "quantity": int} that pantry_agent
-    (or a simple DynamoDB scan filter) has flagged as low/expiring.
+    low_stock_items: list of {"name": str, "quantity": int} that pantry_agent has flagged as low/expiring.
     Call this with items derived from the pantry_table scan already in app.py.
     """
     st.header("🛒 Auto-Restock")
-    st.caption("Simulated FairPrice/RedMart integration — swap in a real API later.")
+    st.caption("Simulated FairPrice/RedMart integration")
 
     budget = st.number_input("Weekly grocery budget (SGD)", min_value=0.0, value=30.0, step=5.0)
 
@@ -55,7 +54,7 @@ def render_grocery_section(low_stock_items):
         if result["skipped"]:
             st.warning("Skipped: " + ", ".join(result["skipped"]))
 
-        if result["cart"] and st.button("✅ Add to Cart / Checkout"):
+        if result["cart"] and st.button("Add to Cart / Checkout"):
             client = MockGroceryStoreClient(store_name="FairPrice (mock)")
             checkout_result = client.checkout(result["cart"])
             try:
