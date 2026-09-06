@@ -124,6 +124,47 @@ def generate_grocery_list() -> str:
         return "Pantry covers all planned meals. No grocery purchases needed."
     return f"Items to buy: {', '.join(sorted(missing))}"
 
+# Updating User Preferences
+@tool
+def get_user_preferences() -> str:
+    """Retrieve long-term household dietary preferences, allergies, disliked foods, and cooking habits."""
+    try:
+        res = pref_table.get_item(Key={"user_id": "default_user"})
+        item = res.get("Item")
+        if not item:
+            return "No stored user preferences found. Assume standard diet with no known restrictions."
+        
+        diet = item.get("dietary_restrictions", "None")
+        allergies = item.get("allergies", "None")
+        dislikes = item.get("disliked_ingredients", "None")
+        notes = item.get("notes", "None")
+        
+        return (
+            f"Stored Household Preferences:\n"
+            f"- Dietary Restrictions: {diet}\n"
+            f"- Allergies: {allergies}\n"
+            f"- Dislikes: {dislikes}\n"
+            f"- Habits & Notes: {notes}"
+        )
+    except Exception as e:
+        return f"Error loading preferences: {e}"
+
+@tool
+def update_user_preferences(preference_key: str, preference_value: str) -> str:
+    """Save or update long-term user preferences, dietary habits, or allergies into persistent memory.
+    Args:
+        preference_key: The category to update (e.g. 'dietary_restrictions', 'allergies', 'disliked_ingredients', 'notes').
+        preference_value: The detail to store (e.g. 'Halal only', 'severe peanut allergy', 'avoid cilantro', 'family of 4').
+    """
+    try:
+        res = pref_table.get_item(Key={"user_id": "default_user"})
+        user_pref = res.get("Item", {"user_id": "default_user"})
+        user_pref[preference_key.lower().strip()] = preference_value.strip()
+        pref_table.put_item(Item=user_pref)
+        return f"Updated persistent preference: '{preference_key}' is now saved as '{preference_value}'."
+    except Exception as e:
+        return f"Error updating preferences: {e}"
+
 # Connecting to Grocery Stores
 # Initialize mock client
 grocery_client = MockGroceryStoreClient(store_name="FairPrice Online (Mock)")
@@ -266,7 +307,11 @@ system_prompt = (
     "You are a household food loop AI assistant called PantryPal AI. "
     "You manage pantry stock, reduce food waste by prioritising expiring items, "
     "adapt meal plans when schedules change, and suggest realistic recipes based on DynamoDB state. "
-    "You also add groceries to cart when the groceries are running low."
+    "You have long-term memory: always check user preferences before recommending recipes or meal plans "
+    "to respect allergies, dietary constraints, and family habits. "
+    "If the user shares new dietary habits or preferences, store them using update_user_preferences."
+    "You also add groceries to shopping cart when the groceries are running low, "
+    "and check out cart subject to user approval."
 )
 
 pantry_agent = Agent(
@@ -277,9 +322,9 @@ pantry_agent = Agent(
         get_recipes,
         update_meal_plan,
         get_meal_plan,
+        get_user_preferences,
+        update_user_preferences,
         generate_grocery_list,
-        order_groceries_from_store,
-        add_item_to_grocery_cart,
         order_groceries_from_store,
         add_item_to_grocery_cart,
         view_grocery_cart,
