@@ -2,20 +2,22 @@ import json
 import boto3
 from strands import Agent, tool
 from strands.models import BedrockModel
+from grocery_api import MockGroceryStoreClient, build_cart_within_budget, log_order_to_dynamodb, CartItem
 
-# 1. Initialize Bedrock Claude Model
+
+# Initialize Bedrock Claude Model
 bedrock_model = BedrockModel(
     model_id="us.anthropic.claude-sonnet-4-5-20250929-v1:0",
     region_name="us-east-1"
 )
 
-# 2. DynamoDB Resources
+# DynamoDB Resources
 dynamodb = boto3.resource("dynamodb", region_name="us-east-1")
 pantry_table = dynamodb.Table("Pantry")
 meal_table = dynamodb.Table("MealPlans")
 pref_table = dynamodb.Table("UserPreferences")
 
-# 3. Core Database-Backed Tools
+# Core Database-Backed Tools
 @tool
 def get_pantry() -> str:
     """Retrieve all ingredients currently available in the household pantry."""
@@ -122,11 +124,149 @@ def generate_grocery_list() -> str:
         return "Pantry covers all planned meals. No grocery purchases needed."
     return f"Items to buy: {', '.join(sorted(missing))}"
 
-# 4. Instantiate Agent
+# Connecting to Grocery Stores
+# Initialize mock client
+grocery_client = MockGroceryStoreClient(store_name="FairPrice Online (Mock)")
+
+@tool
+def order_groceries_from_store(budget: float = 50.0) -> str:
+    """Checks the missing ingredients needed for planned meals against the online supermarket catalog,
+    builds a budget-aware cart, and simulates ordering via the grocery API.
+    Args:
+        budget: Maximum budget in SGD (default: 50.0).
+    """
+    # 1. Identify what items are needed
+    missing_raw = generate_grocery_list()
+    if "No grocery purchases needed" in missing_raw or "empty" in missing_raw:
+        return "Pantry already covers upcoming meals. No grocery order necessary."
+
+    # Extract item names from string output: "Items to buy: eggs, milk" -> [{"name": "eggs", "quantity": 1}, ...]
+    items_str = missing_raw.replace("Items to buy:", "").strip()
+    needed_items = [{"name": name.strip(), "quantity": 1} for name in items_str.split(",") if name.strip()]
+
+    # 2. Build cart within budget using the grocery client
+    cart_summary = build_cart_within_budget(
+        client=grocery_client,
+        needed_items=needed_items,
+        budget=budget
+    )
+
+    if not cart_summary["cart"]:
+        return f"Unable to add items to cart. Skipped reasons: {', '.join(cart_summary['skipped'])}"
+
+    # 3. Simulate Checkout
+    order_result = grocery_client.checkout(cart_summary["cart"])
+
+    # 4. Log to DynamoDB 
+    try:
+        log_order_to_dynamodb(order_result)
+    except Exception as e:
+        print(f"[Warning] Could not log order to DynamoDB: {e}")
+
+    # 5. Format return summary for the agent and user
+    items_bought = ", ".join([f"{i.product.name} (x{i.quantity})" for i in order_result.items])
+    skipped_info = f"\nSkipped: {', '.join(cart_summary['skipped'])}" if cart_summary["skipped"] else ""
+
+    return (
+        f"✅ {order_result.message}\n"
+        f"Order ID: #{order_result.order_id}\n"
+        f"Items: {items_bought}\n"
+        f"Total Charged: ${order_result.total:.2f} SGD (Remaining Budget: ${cart_summary['remaining']:.2f} SGD)"
+        f"{skipped_info}"
+    )
+
+@tool
+def add_item_to_grocery_cart(item_name: str, quantity: int = 1) -> str:
+    """Search for an item in the online supermarket and add it to the grocery cart.
+    Args:
+        item_name: The name of the grocery item (e.g., 'milk', 'eggs', 'bread').
+        quantity: The number of units to add (default: 1).
+    """
+    product = grocery_client.search_product(item_name)
+    if not product:
+        return f"Sorry, '{item_name}' was not found in the grocery store catalog."
+    if not product.in_stock:
+        return f"'{product.name}' is currently out of stock."
+
+    line_cost = round(product.price * quantity, 2)
+    return (
+        f"🛒 Added to Cart: {product.name} (x{quantity}) at ${product.price:.2f} each.\n"
+        f"Total for item: ${line_cost:.2f} SGD.\n"
+        f"Item SKU: {product.sku} (Status: In Stock)"
+    )
+
+# Active session cart for on-demand additions
+active_cart: list[CartItem] = []
+
+@tool
+def add_item_to_grocery_cart(item_name: str, quantity: int = 1) -> str:
+    """Search for an item in the supermarket catalog and append it to the current shopping cart.
+    Args:
+        item_name: The name of the grocery item (e.g., 'milk', 'eggs', 'chicken breast').
+        quantity: The quantity to add (default: 1).
+    """
+    global active_cart
+    product = grocery_client.search_product(item_name)
+    if not product:
+        return f"Sorry, '{item_name}' was not found in the grocery catalog."
+    if not product.in_stock:
+        return f"'{product.name}' is currently out of stock."
+
+    item = CartItem(product=product, quantity=quantity)
+    active_cart.append(item)
+    running_total = sum(i.line_total for i in active_cart)
+
+    return (
+        f"🛒 Added {product.name} (x{quantity}) at ${product.price:.2f} each.\n"
+        f"Current Cart: {len(active_cart)} items | Running Total: ${running_total:.2f} SGD."
+    )
+
+@tool
+def view_grocery_cart() -> str:
+    """View all items currently sitting in the shopping cart awaiting checkout."""
+    if not active_cart:
+        return "Your shopping cart is currently empty."
+    
+    lines = [f"- {i.product.name} x{i.quantity} — ${i.line_total:.2f} SGD" for i in active_cart]
+    total = sum(i.line_total for i in active_cart)
+    return "🛒 Current Cart:\n" + "\n".join(lines) + f"\n\nTotal: ${total:.2f} SGD"
+
+@tool
+def checkout_grocery_cart() -> str:
+    """Check out and place the order for all items currently in the shopping cart."""
+    global active_cart
+    if not active_cart:
+        return "Cannot checkout: your shopping cart is empty. Add items first!"
+
+    # 1. Execute checkout via client
+    order_result = grocery_client.checkout(active_cart)
+
+    # 2. Persist to DynamoDB orders table if available
+    try:
+        log_order_to_dynamodb(order_result)
+    except Exception as e:
+        print(f"[Warning] Failed to log order to DynamoDB: {e}")
+
+    # 3. Clear cart after successful checkout
+    order_summary = ", ".join([f"{i.product.name} (x{i.quantity})" for i in active_cart])
+    total_spent = order_result.total
+    order_id = order_result.order_id
+    active_cart = []
+
+    return (
+        f"✅ {order_result.message}\n"
+        f"Order ID: #{order_id}\n"
+        f"Items Ordered: {order_summary}\n"
+        f"Total Paid: ${total_spent:.2f} SGD\n"
+        f"Status: Confirmed & cart cleared."
+    )
+
+# Instantiate Agent
 system_prompt = (
     "You are a household food loop AI assistant called PantryPal AI. "
-    "You manage pantry stock, reduce food waste by prioritizing expiring items, "
-    "adapt meal plans when schedules change, and suggest realistic recipes based on DynamoDB state."
+    "You manage pantry stock, reduce food waste by prioritising expiring items, "
+    "adapt meal plans when schedules change, and suggest realistic recipes based on DynamoDB state. "
+    "You also add groceries to cart when the groceries are running low."
 )
 
 pantry_agent = Agent(
@@ -137,12 +277,18 @@ pantry_agent = Agent(
         get_recipes,
         update_meal_plan,
         get_meal_plan,
-        generate_grocery_list
+        generate_grocery_list,
+        order_groceries_from_store,
+        add_item_to_grocery_cart,
+        order_groceries_from_store,
+        add_item_to_grocery_cart,
+        view_grocery_cart,
+        checkout_grocery_cart
     ],
     system_prompt=system_prompt
 )
 
-# 5. Interactive Command-Line Loop
+# Interactive Command-Line Loop
 if __name__ == "__main__":
     print("==================================================")
     print("PantryPal is Ready!")
