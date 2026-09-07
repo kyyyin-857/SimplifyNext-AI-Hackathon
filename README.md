@@ -33,7 +33,7 @@ AWS_REGION = "us-east-1"
 Step 5: Start the app
 streamlit run app.py
 
-Purpose of Each Script/File
+# Code Overview and Purpose of Each Script/File
 agent_v2.py (AI Orchestration & Tool Engine): Configures the reasoning agent powered by Amazon Bedrock (Claude 3.5 Sonnet) and Strands. Registers tool functions for inventory querying, meal planning, DynamoDB state management, user dietary memory, and autonomous grocery cart fulfillment.
 
 app.py (Interactive Streamlit Dashboard): Serves as the primary user interface. Implements a responsive 3-column dashboard that provides real-time pantry inventory visibility, an interactive chat interface with the AI assistant, and a live cart preview with one-click supermarket checkout.
