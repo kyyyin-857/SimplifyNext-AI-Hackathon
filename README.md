@@ -25,9 +25,13 @@ pip install -r requirements.txt
 
 Step 4: Configure environment variables
 Create a .env file in the root directory:
+
 AWS_ACCESS_KEY_ID = "ASIARQGYTN333ST65QBX"
+
 AWS_SECRET_ACCESS_KEY = "zi4AsH19dqI1RIXZIHnjuhDkCFdX2GYUo9Qe0eSC"
+
 AWS_SESSION_TOKEN = "IQoJb3JpZ2luX2vJEF4aDmFwLXNvDXRoR2FzdC0xIKgwRgIHA...pdqQU9K6DFFV/Ddohvs6PNsNumnL+3IrN+1u403J2SCfjtWvZvjy7/gzY44PAURZcF9mqahUcZ+k93nAWUXLToydyO+zF9ax91G3Qkc1DBX94/YLmtsE"
+
 AWS_REGION = "us-east-1"
 
 Step 5: Start the app
