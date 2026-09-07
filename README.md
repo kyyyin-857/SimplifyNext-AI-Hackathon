@@ -9,21 +9,27 @@ How to Run (Prerequisites)
 
 Setup & Launch Steps
 Step 1: Navigate to the project folder
+
 cd project-folder-name
 
 Step 2: Create and activate a virtual environment (optional)
+
 macOS / Linux:
+
 python -m venv venv
 source venv/bin/activate
 
 Windows:
+
 python -m venv venv
 venv\Scripts\activate
 
 Step 3: Install dependencies
+
 pip install -r requirements.txt
 
 Step 4: Configure environment variables
+
 Create a .env file in the root directory:
 
 AWS_ACCESS_KEY_ID = "ASIARQGYTN333ST65QBX"
@@ -35,6 +41,7 @@ AWS_SESSION_TOKEN = "IQoJb3JpZ2luX2vJEF4aDmFwLXNvDXRoR2FzdC0xIKgwRgIHA...pdqQU9K
 AWS_REGION = "us-east-1"
 
 Step 5: Start the app
+
 streamlit run app.py
 
 # Code Overview and Purpose of Each Script/File
