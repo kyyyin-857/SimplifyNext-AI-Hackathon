@@ -1,3 +1,7 @@
+json
+pandas
 strands-agents
 strands-agents-tools
+anthropic
 boto3
+streamlit
